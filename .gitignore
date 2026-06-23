@@ -1,0 +1,7 @@
+# Secrets: never commit the real .env (the .example template is fine)
+fifa-bot.env
+*.env
+!*.env.example
+
+# Job logs
+*.log
