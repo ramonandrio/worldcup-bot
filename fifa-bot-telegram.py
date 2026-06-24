@@ -99,6 +99,10 @@ def fetch_matches():
     key = os.environ.get("FOOTBALL_DATA_KEY", "").strip()
     if not key:
         return None, None
+    # A "matchday" runs from the afternoon to the next early morning (the World Cup is in the
+    # Americas, so kickoffs land in CEST afternoon/evening and the early hours). We shift the
+    # boundary from midnight to noon: a match belongs to the matchday of (kickoff - 12h). That
+    # groups an afternoon and the following early-morning matches into the same day.
     madrid = ZoneInfo("Europe/Madrid")
     base = datetime.now(madrid)
     today, yesterday = base.date(), base.date() - timedelta(days=1)
@@ -123,10 +127,11 @@ def fetch_matches():
         hs, as_ = ft.get("home"), ft.get("away")
         if not home or not away:
             continue
+        matchday = (dt - timedelta(hours=12)).date()  # frontera del día a mediodía, no medianoche
         played = m.get("status") == "FINISHED" and hs is not None and as_ is not None
-        if dt.date() == yesterday and played:
+        if matchday == yesterday and played:
             yest_list.append(f"{home} {hs}-{as_} {away}")
-        elif dt.date() == today:
+        elif matchday == today:
             hhmm = dt.strftime("%H:%M")
             today_list.append(f"{home} {hs}-{as_} {away} (jugado)" if played
                               else f"{home} vs {away} ({hhmm} CEST)")
